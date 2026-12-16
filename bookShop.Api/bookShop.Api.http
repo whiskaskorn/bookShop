@@ -1,0 +1,11 @@
+@bookShop.Api_HostAddress = http://localhost:5222
+
+GET {{bookShop.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{bookShop.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

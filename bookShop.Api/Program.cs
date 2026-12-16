@@ -1,0 +1,62 @@
+using bookShop.api.Models;
+using bookShop.Api.Data;
+using bookShop.Api.Endpoints;
+using bookShop.Api.Services;
+using FluentValidation;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+var builder = WebApplication.CreateBuilder(args);
+
+string ConnectionDbString = builder.Configuration.GetValue<string>("ConnectionStrings:DbConnectionString")!;
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(ConnectionDbString));
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
+builder.Services.AddIdentityCore<User>(o => 
+    {
+        o.User.RequireUniqueEmail = true;
+        o.Password.RequireUppercase = false;
+        o.Password.RequireNonAlphanumeric = false;
+        o.SignIn.RequireConfirmedEmail = true;
+    }
+).AddRoles<IdentityRole>().AddEntityFrameworkStores<AppDbContext>().AddSignInManager().AddDefaultTokenProviders();
+
+builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
+
+builder.Services.ConfigureApplicationCookie(o =>
+{
+    o.Cookie.Name = "bookShop";
+    o.Cookie.HttpOnly = true;
+    o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    o.Cookie.SameSite = SameSiteMode.Lax;
+    o.ExpireTimeSpan = TimeSpan.FromDays(1);
+    o.SlidingExpiration = true;
+    o.LoginPath = "/auth/login";
+    o.LogoutPath = "/auth/logout";
+
+});
+
+
+builder.Services.AddAuthentication();
+builder.Services.AddAuthorization();
+builder.Services.AddScoped<MailService>();
+builder.Services.AddOpenApi();
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+app.UseAuthentication();
+app.UseAuthorization();
+
+UserEndpoints.MapUserEndpoints(app);
+app.Run();
