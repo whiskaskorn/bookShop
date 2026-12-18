@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using bookShop.api.Models;
 using bookShop.Api.DTOs;
@@ -97,5 +98,61 @@ public class UserHandler
             return Results.BadRequest(result.Errors);
         }
         return Results.Ok("Пошту підтвердженно");
+    }
+
+    public static IResult Me(ClaimsPrincipal claimsPrincipal)
+    {
+        var user = new
+        {
+            UserId = claimsPrincipal.FindFirstValue(ClaimTypes.NameIdentifier),
+            UserName = claimsPrincipal.Identity?.Name,
+            Email = claimsPrincipal.FindFirstValue(ClaimTypes.Email),
+        };
+        return Results.Ok(user);
+    }
+
+    public static async Task<IResult> ForgotPassword(HttpContext httpContext,MailService mailService,UserManager<User> userManager,UserForgotPasswordDTO dto,IValidator<UserForgotPasswordDTO> validator)
+    {
+        var validationResult = validator.Validate(dto);
+        if (!validationResult.IsValid)
+        {
+            return Results.ValidationProblem(validationResult.ToDictionary());
+        }
+        var user = await userManager.FindByEmailAsync(dto.Email!);
+        if(user == null)
+        {
+            return Results.BadRequest("Не знайдено користувача");
+        }
+
+        var token = await userManager.GeneratePasswordResetTokenAsync(user);
+        string encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+        string baseUrl = $"{httpContext.Request.Scheme}://{httpContext.Request.Host}";
+        string ResetPasswordLink = $"{baseUrl}/auth/reset-password?userId={user.Id}&token={encodedToken}";
+
+        await mailService.MessageMail(user,ResetPasswordLink);
+        return Results.Ok();
+    }
+
+    public static async Task<IResult> ResetPassword(IValidator<UserResetPasswordDTO> validator,UserResetPasswordDTO dto,UserManager<User> userManager)
+    {
+        var validationResult = validator.Validate(dto);
+        if (!validationResult.IsValid)
+        {
+            return Results.ValidationProblem(validationResult.ToDictionary());
+        }
+
+        var user = await userManager.FindByEmailAsync(dto.Email!);
+        if(user == null)
+        {
+            return Results.BadRequest("Користувач не знайдений");
+        }
+        var decodedToken = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(dto.Token!));
+        var result = await userManager.ResetPasswordAsync(user,decodedToken,dto.NewPassword!);
+        if (!result.Succeeded)
+        {
+            return Results.BadRequest();
+        }
+        
+        return Results.Ok("Пароль змінений");
     }
 }

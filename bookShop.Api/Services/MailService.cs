@@ -36,4 +36,18 @@ public class MailService
         };
         await SendMail(message);
     }
+
+    public async Task MessageMail2(User user,string confirmationResetPasswordLink)
+    {
+        var message = new MimeMessage();
+        message.From.Add(new MailboxAddress("Whiskas","whiskaskorn@gmail.com"));
+        message.To.Add(new MailboxAddress($"{user.UserName}",$"{user.Email}"));
+        message.Subject = "Reset your Password";
+
+        message.Body = new TextPart("html")
+        {
+            Text = $"Натисніть <a href='{confirmationResetPasswordLink}'>тут</a>, щоб скинути пароль."
+        };
+        await SendMail(message);
+    }
 }
