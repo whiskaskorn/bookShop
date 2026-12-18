@@ -1,4 +1,4 @@
-using bookShop.api.Models;
+using bookShop.Api.Models;
 using bookShop.Api.Data;
 using bookShop.Api.Endpoints;
 using bookShop.Api.Services;
@@ -59,4 +59,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 UserEndpoints.MapUserEndpoints(app);
+BookEndpoints.MapBookEndpoints(app);
+AuthorEndpoints.MapAuthorEndpoints(app);
 app.Run();

@@ -1,13 +1,13 @@
 using System.Security.Claims;
 using System.Text;
-using bookShop.api.Models;
+using bookShop.Api.Models;
 using bookShop.Api.DTOs;
 using bookShop.Api.Services;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
-namespace bookShop.Api.Handlers;
 
+namespace bookShop.Api.Handlers;
 public class UserHandler
 {
     public static async Task<IResult> Registration(UserRegistrationDTO dto,IValidator<UserRegistrationDTO> validator,UserManager<User> userManager,MailService mailService,HttpContext httpContext)

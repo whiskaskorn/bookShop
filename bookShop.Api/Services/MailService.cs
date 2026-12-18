@@ -1,4 +1,4 @@
-using bookShop.api.Models;
+using bookShop.Api.Models;
 using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;

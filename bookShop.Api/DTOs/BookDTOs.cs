@@ -1,0 +1,13 @@
+using bookShop.Api.Models;
+
+namespace bookShop.Api.DTOs;
+
+public class BookCreateDTO
+{
+    public string? Title { get; set; }
+    public string? AuthorId { get; set; }
+    public string? Description { get; set; }
+    public string? Cover { get; set; }
+    public string? Genre { get; set; }
+    public int PublishedYear { get; set; }
+}

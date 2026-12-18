@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216211635_InitialCreate1";
+    public override string LastMigrationId => "20261218201325_InitialCreate2";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -159,7 +159,56 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUserTokens");
             });
 
-        modelBuilder.Entity("bookShop.api.Models.User", b =>
+        modelBuilder.Entity("bookShop.Api.Models.Author", b =>
+            {
+                b.Property<string>("Id")
+                    .HasColumnType("text");
+
+                b.Property<string>("Name")
+                    .HasColumnType("text");
+
+                b.HasKey("Id");
+
+                b.ToTable("Authors");
+            });
+
+        modelBuilder.Entity("bookShop.Api.Models.Book", b =>
+            {
+                b.Property<string>("Id")
+                    .HasColumnType("text");
+
+                b.Property<string>("AuthorId")
+                    .HasColumnType("text");
+
+                b.Property<string>("Cover")
+                    .HasColumnType("text");
+
+                b.Property<string>("Description")
+                    .HasColumnType("text");
+
+                b.Property<string>("Genre")
+                    .HasColumnType("text");
+
+                b.Property<int>("PublishedYear")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Title")
+                    .HasColumnType("text");
+
+                b.Property<DateTime?>("createdAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime?>("updatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AuthorId");
+
+                b.ToTable("Books");
+            });
+
+        modelBuilder.Entity("bookShop.Api.Models.User", b =>
             {
                 b.Property<string>("Id")
                     .HasColumnType("text");
@@ -234,7 +283,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
             {
-                b.HasOne("bookShop.api.Models.User", null)
+                b.HasOne("bookShop.Api.Models.User", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -243,7 +292,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
             {
-                b.HasOne("bookShop.api.Models.User", null)
+                b.HasOne("bookShop.Api.Models.User", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -258,7 +307,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("bookShop.api.Models.User", null)
+                b.HasOne("bookShop.Api.Models.User", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -267,11 +316,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
             {
-                b.HasOne("bookShop.api.Models.User", null)
+                b.HasOne("bookShop.Api.Models.User", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("bookShop.Api.Models.Book", b =>
+            {
+                b.HasOne("bookShop.Api.Models.Author", "Author")
+                    .WithMany("Books")
+                    .HasForeignKey("AuthorId");
+
+                b.Navigation("Author");
+            });
+
+        modelBuilder.Entity("bookShop.Api.Models.Author", b =>
+            {
+                b.Navigation("Books");
             });
 #pragma warning restore 612, 618
     }

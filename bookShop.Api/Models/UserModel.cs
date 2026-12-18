@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 
-namespace bookShop.api.Models;
+namespace bookShop.Api.Models;
 
 public class User : IdentityUser
 {
