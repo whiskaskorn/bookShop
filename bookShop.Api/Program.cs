@@ -38,8 +38,6 @@ builder.Services.ConfigureApplicationCookie(o =>
 
 });
 
-
-builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<MailService>();
 builder.Services.AddOpenApi();

@@ -33,7 +33,8 @@ public class UserResetPasswordValidator : AbstractValidator<UserResetPasswordDTO
 {
     public UserResetPasswordValidator()
     {
-        RuleFor(x =>x.Email).NotEmpty().WithMessage("Поле не може бути пустим!").EmailAddress().WithMessage("Некоретний формат пошти!");
+        RuleFor(x => x.Email).NotEmpty().WithMessage("Поле не може бути пустим!").EmailAddress().WithMessage("Некоретний формат пошти!");
+        RuleFor(x => x.Token).NotEmpty().WithMessage("Поле не може бути пустим!");
         RuleFor(x => x.NewPassword).NotEmpty().WithMessage("Поле не може бути пустим!");
     }
 }

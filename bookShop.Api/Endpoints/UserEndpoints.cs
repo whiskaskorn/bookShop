@@ -9,7 +9,7 @@ public static class UserEndpoints
         var auth = app.MapGroup("/auth");
         auth.MapPost("/registration",UserHandler.Registration);
         auth.MapPost("/login",UserHandler.Login);
-        auth.MapGet("/logout",UserHandler.Logout);
+        auth.MapPost("/logout",UserHandler.Logout);
         auth.MapGet("/confirm-email",UserHandler.ConfirmEmail);
         auth.MapGet("/me",UserHandler.Me).RequireAuthorization();
         auth.MapPost("/forgot-password",UserHandler.ForgotPassword);

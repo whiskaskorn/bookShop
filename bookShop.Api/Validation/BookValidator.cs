@@ -14,3 +14,28 @@ public class BookCreateValidator : AbstractValidator<BookCreateDTO>
         RuleFor(x => x.PublishedYear).InclusiveBetween(DateTime.Now.Year - 1000,DateTime.Now.Year).WithMessage("Некоректний рік видання");
     }
 }
+
+public class BookUpdateValidator : AbstractValidator<BookUpdateDTO>
+{
+    public BookUpdateValidator()
+    {
+        RuleFor(x => x.Title).Length(1,250).WithMessage("Поле має бути від 1 до 250 символів");
+        RuleFor(x => x.Description).Length(10,2500).WithMessage("Поле має бути від 10 до 2500 символів");
+        RuleFor(x => x.Cover);
+        RuleFor(x => x.Genre).Length(1,250).WithMessage("Поле має бути від 2 до 50 символів");
+        RuleFor(x => x.PublishedYear).InclusiveBetween(DateTime.Now.Year - 1000,DateTime.Now.Year).WithMessage("Некоректний рік видання");
+    }
+}
+
+public class BookQueryParametersValidator : AbstractValidator<QueryParametersDTO>
+{
+    public BookQueryParametersValidator()
+    {
+        RuleFor(x => x.Page).GreaterThanOrEqualTo(1);
+        RuleFor(x => x.PageSize).InclusiveBetween(10,50);
+        RuleFor(x => x.Title).Length(1,250).WithMessage("Поле має бути від 1 до 250 символів");
+        RuleFor(x => x.AuthorId).Length(1,250).WithMessage("Поле має бути від 1 до 250 символів");
+        RuleFor(x => x.Genre).Length(1,250).WithMessage("Поле має бути від 2 до 50 символів");
+    }
+}
+

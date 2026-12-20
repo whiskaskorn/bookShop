@@ -17,7 +17,7 @@ public class AuthorHandler
         }
 
         var isAuthor = await db.Authors.AnyAsync(a => a.Name!.ToLower() == dto.Name!.ToLower());
-        if (!isAuthor)
+        if (isAuthor)
         {
             return Results.BadRequest("Автор вже існує");
         }

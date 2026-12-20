@@ -129,7 +129,7 @@ public class UserHandler
         string baseUrl = $"{httpContext.Request.Scheme}://{httpContext.Request.Host}";
         string ResetPasswordLink = $"{baseUrl}/auth/reset-password?userId={user.Id}&token={encodedToken}";
 
-        await mailService.MessageMail(user,ResetPasswordLink);
+        await mailService.MessageMail2(user,ResetPasswordLink,encodedToken);
         return Results.Ok();
     }
 
