@@ -35,7 +35,7 @@ public class BookQueryParametersValidator : AbstractValidator<QueryParametersDTO
         RuleFor(x => x.PageSize).InclusiveBetween(10,50);
         RuleFor(x => x.Title).Length(1,250).WithMessage("Поле має бути від 1 до 250 символів");
         RuleFor(x => x.AuthorId).Length(1,250).WithMessage("Поле має бути від 1 до 250 символів");
-        RuleFor(x => x.Genre).Length(1,250).WithMessage("Поле має бути від 2 до 50 символів");
+        RuleFor(x => x.Genre).Length(2,50).WithMessage("Поле має бути від 2 до 50 символів");
     }
 }
 

@@ -11,12 +11,15 @@ public class AuthorHandler
 {
     public static async Task<IResult> GetOneAsync(AppDbContext db, string id)
     {
-        if (string.IsNullOrWhiteSpace(id))
+        var author = await db.Authors.Where(a => a.Id == id).Select(a => new AuthorReadDTO
         {
-            return Results.BadRequest("Айді обов'язковий");
-        }
-
-        var author = await db.Authors.FindAsync(id);
+            Id = a.Id,
+            Name = a.Name,
+            Books = a.Books.Select(b => new AuthorBookDTO {
+                Id = b.Id,
+                Title = b.Title
+            }).ToList()
+        }).FirstOrDefaultAsync();
         if(author == null)
         {
             return Results.NotFound("Автора не знайдено");
@@ -31,9 +34,19 @@ public class AuthorHandler
 
         if (!string.IsNullOrWhiteSpace(Name))
         {
-            authorsQuery = db.Authors.Where(a => a.Name!.ToLower().Contains(Name.ToLower()));
+            authorsQuery = authorsQuery.Where(a => a.Name!.ToLower().Contains(Name.ToLower()));
         }
-        var authors = await authorsQuery.ToListAsync();
+        var authors = await authorsQuery.Select(a => new AuthorReadDTO
+        {
+            Id = a.Id,
+            Name = a.Name,
+            Books = a.Books.Select(b => new AuthorBookDTO
+            {
+                Id = b.Id,
+                Title = b.Title
+            }).ToList()
+        }).ToListAsync();
+        
         return Results.Ok(authors);
     }
     public static async Task<IResult> CreateAsync(IValidator<AuthorCreateDTO> validator,AppDbContext db,AuthorCreateDTO dto)
@@ -79,7 +92,7 @@ public class AuthorHandler
         var author = await db.Authors.FindAsync(id);
         if(author == null)
         {
-            return Results.BadRequest("Автора не знайдено");
+            return Results.NotFound("Автора не знайдено");
         }
 
         if (!string.IsNullOrWhiteSpace(dto.Name))
@@ -102,7 +115,10 @@ public class AuthorHandler
         {
             return Results.NotFound("Автора не знайдено");
         }
-
+        if(await db.Books.AnyAsync(b => b.AuthorId == id))
+        {
+            return Results.BadRequest("Спочатку видали або перенеси книги автора");
+        }
         db.Authors.Remove(author);
         await db.SaveChangesAsync();
 

@@ -47,7 +47,7 @@ public class BookHandler
                 {
                     Id = b.Id,
                     Title = b.Title,
-                    Author = b.Author,
+                    AuthorId = b.AuthorId,
                     Description = b.Description,
                     Cover = b.Cover,
                     Genre = b.Genre,
@@ -107,7 +107,7 @@ public class BookHandler
         var book = await db.Books.FindAsync(id);
         if(book == null)
         {
-            return Results.BadRequest("Книгу не знайдено");
+            return Results.NotFound("Книгу не знайдено");
         }
 
         

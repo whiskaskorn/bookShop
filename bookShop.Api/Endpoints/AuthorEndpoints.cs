@@ -7,8 +7,8 @@ public static class AuthorEndpoints
     public static void MapAuthorEndpoints(WebApplication app)
     {
         var author = app.MapGroup("/author").RequireAuthorization();
-        author.MapGet("/get/{id}",AuthorHandler.GetOneAsync);
-        author.MapGet("/get",AuthorHandler.GetAllAsync);
+        author.MapGet("/get/{id}",AuthorHandler.GetOneAsync).AllowAnonymous();
+        author.MapGet("/get",AuthorHandler.GetAllAsync).AllowAnonymous();
         author.MapPost("/create",AuthorHandler.CreateAsync);
         author.MapPost("/update/{id}",AuthorHandler.UpdateAsync);
         author.MapPost("/delete/{id}",AuthorHandler.DeleteAsync);
