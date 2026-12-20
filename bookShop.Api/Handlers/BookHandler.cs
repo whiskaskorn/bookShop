@@ -21,8 +21,7 @@ public class BookHandler
 
         if (!string.IsNullOrWhiteSpace(dto.Title))
         {
-            var Title = dto.Title.ToLower();
-            bookQuery = bookQuery.Where(b => b.Title!.ToLower().Contains(Title.ToLower()));
+            bookQuery = bookQuery.Where(b => b.Title!.ToLower().Contains(dto.Title.ToLower()));
         }
 
         if (!string.IsNullOrWhiteSpace(dto.AuthorId))
@@ -85,6 +84,7 @@ public class BookHandler
             Description = dto.Description,
             Author = author,
             AuthorId = author.Id,
+            Cover = dto.Cover,
             Genre = dto.Genre,
             PublishedYear = dto.PublishedYear,
             createdAt = DateTime.UtcNow
@@ -115,8 +115,13 @@ public class BookHandler
         {
             book.Title = dto.Title;
         }
+
         if (!string.IsNullOrWhiteSpace(dto.AuthorId))
         {
+            if(!await db.Authors.AnyAsync(a => a.Id == dto.AuthorId))
+            {
+                return Results.BadRequest("Автора не знайдено");
+            }
             book.AuthorId = dto.AuthorId;
         }
         if (!string.IsNullOrWhiteSpace(dto.Description))
@@ -132,6 +137,12 @@ public class BookHandler
             book.Genre = dto.Genre;
         }
 
+        if(dto.PublishedYear != null)
+        {
+            book.PublishedYear = dto.PublishedYear.Value;
+        }
+
+        book.updatedAt = DateTime.UtcNow;
 
         await db.SaveChangesAsync();
         return Results.Ok("Книгу оновлено");
@@ -139,7 +150,7 @@ public class BookHandler
 
     public static async Task<IResult> DeleteAsync(string id,AppDbContext db)
     {
-        if (!string.IsNullOrWhiteSpace(id))
+        if (string.IsNullOrWhiteSpace(id))
         {
             return Results.BadRequest("Айді обов'язковий");
         }

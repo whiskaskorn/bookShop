@@ -23,7 +23,7 @@ public class BookUpdateValidator : AbstractValidator<BookUpdateDTO>
         RuleFor(x => x.Description).Length(10,2500).WithMessage("Поле має бути від 10 до 2500 символів");
         RuleFor(x => x.Cover);
         RuleFor(x => x.Genre).Length(1,250).WithMessage("Поле має бути від 2 до 50 символів");
-        RuleFor(x => x.PublishedYear).InclusiveBetween(DateTime.Now.Year - 1000,DateTime.Now.Year).WithMessage("Некоректний рік видання");
+        RuleFor(x => x.PublishedYear).InclusiveBetween(DateTime.Now.Year - 1000,DateTime.Now.Year).WithMessage("Некоректний рік видання").When(x => x.PublishedYear != null);
     }
 }
 

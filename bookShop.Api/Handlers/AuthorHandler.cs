@@ -1,3 +1,4 @@
+using System.Security.Cryptography.X509Certificates;
 using bookShop.Api.Data;
 using bookShop.Api.DTOs;
 using bookShop.Api.Models;
@@ -8,6 +9,33 @@ namespace bookShop.Api.Handlers;
 
 public class AuthorHandler
 {
+    public static async Task<IResult> GetOneAsync(AppDbContext db, string id)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            return Results.BadRequest("Айді обов'язковий");
+        }
+
+        var author = await db.Authors.FindAsync(id);
+        if(author == null)
+        {
+            return Results.NotFound("Автора не знайдено");
+        }
+
+        return Results.Ok(author);
+    }
+
+    public static async Task<IResult> GetAllAsync(AppDbContext db,string? Name)
+    {
+        var authorsQuery = db.Authors.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(Name))
+        {
+            authorsQuery = db.Authors.Where(a => a.Name!.ToLower().Contains(Name.ToLower()));
+        }
+        var authors = await authorsQuery.ToListAsync();
+        return Results.Ok(authors);
+    }
     public static async Task<IResult> CreateAsync(IValidator<AuthorCreateDTO> validator,AppDbContext db,AuthorCreateDTO dto)
     {
         var validationResult = await validator.ValidateAsync(dto);
@@ -32,5 +60,52 @@ public class AuthorHandler
         await db.SaveChangesAsync();
 
         return Results.Created();
+    }
+
+    public static async Task<IResult> UpdateAsync(string id, AppDbContext db,AuthorUpdateDTO dto,IValidator<AuthorUpdateDTO> validator)
+    {
+        var validationResult = await validator.ValidateAsync(dto);
+        if (!validationResult.IsValid)
+        {
+            return Results.ValidationProblem(validationResult.ToDictionary());
+        }
+
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            return Results.BadRequest("Айді обов'язковий");
+        }
+
+
+        var author = await db.Authors.FindAsync(id);
+        if(author == null)
+        {
+            return Results.BadRequest("Автора не знайдено");
+        }
+
+        if (!string.IsNullOrWhiteSpace(dto.Name))
+        {
+            author.Name = dto.Name;
+        }
+        
+        await db.SaveChangesAsync();
+        return Results.Ok("Автора змінено");
+    }
+    public static async Task<IResult> DeleteAsync(string id,AppDbContext db)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            return Results.BadRequest("Айді обов'язковий");
+        }
+
+        var author = await db.Authors.FindAsync(id);
+        if(author == null)
+        {
+            return Results.NotFound("Автора не знайдено");
+        }
+
+        db.Authors.Remove(author);
+        await db.SaveChangesAsync();
+
+        return Results.NoContent();
     }
 }

@@ -30,5 +30,5 @@ public class BookUpdateDTO
     public string? Description { get; set; }
     public string? Cover { get; set; }
     public string? Genre { get; set; }
-    public int PublishedYear { get; set; }
+    public int? PublishedYear { get; set; }
 }
