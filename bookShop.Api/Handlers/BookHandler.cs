@@ -48,6 +48,7 @@ public class BookHandler
                     Id = b.Id,
                     Title = b.Title,
                     AuthorId = b.AuthorId,
+                    AuthorName = b.Author!.Name,
                     Description = b.Description,
                     Cover = b.Cover,
                     Genre = b.Genre,

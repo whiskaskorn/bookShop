@@ -38,7 +38,7 @@ builder.Services.ConfigureApplicationCookie(o =>
 
 });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorizationBuilder().AddPolicy("AdminOnly", p => p.RequireRole("Admin"));
 builder.Services.AddScoped<MailService>();
 builder.Services.AddOpenApi();
 
@@ -51,6 +51,22 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+await using(var scope = app.Services.CreateAsyncScope())
+{
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    var roles = new List<string> { "Admin","User"};
+    foreach(var role in roles)
+    {
+        var roleExists = await roleManager.RoleExistsAsync(role);
+        if (!roleExists)
+        {
+            var newRole = new IdentityRole(role);
+            await roleManager.CreateAsync(newRole);
+        }
+    }
+}
+
 
 app.UseHttpsRedirection();
 app.UseAuthentication();

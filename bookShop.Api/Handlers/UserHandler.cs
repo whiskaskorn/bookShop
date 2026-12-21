@@ -6,12 +6,15 @@ using bookShop.Api.Services;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
+using bookShop.Api.Data;
 
 namespace bookShop.Api.Handlers;
 public class UserHandler
 {
-    public static async Task<IResult> Registration(UserRegistrationDTO dto,IValidator<UserRegistrationDTO> validator,UserManager<User> userManager,MailService mailService,HttpContext httpContext)
+    public static async Task<IResult> Registration(AppDbContext db,UserRegistrationDTO dto,IValidator<UserRegistrationDTO> validator,UserManager<User> userManager,MailService mailService,HttpContext httpContext)
     {
+        await using var transaction = await db.Database.BeginTransactionAsync();
+
         var validationResult = await validator.ValidateAsync(dto);
         if (!validationResult.IsValid)
         {
@@ -23,11 +26,20 @@ public class UserHandler
             UserName = dto.Username,
             Email = dto.Email
         };
-        var result = await userManager.CreateAsync(user,dto.Password!);
-        if (!result.Succeeded)
+        var resultUser = await userManager.CreateAsync(user,dto.Password!);
+        if (!resultUser.Succeeded)
         {
-            return Results.BadRequest(result.Errors);
+            return Results.BadRequest(resultUser.Errors);
         }
+
+        var resultRole = await userManager.AddToRoleAsync(user,"User");
+        if (!resultRole.Succeeded)
+        {
+            return Results.BadRequest(resultRole.Errors);
+        }
+
+        await transaction.CommitAsync();
+
         var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
         var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
         var baseUrl = $"{httpContext.Request.Scheme}://{httpContext.Request.Host}";
