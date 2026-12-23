@@ -72,7 +72,7 @@ public class BookHandler
         {
             return Results.BadRequest("Автора не знайдено");
         }
-        var isBook = await db.Books.AnyAsync(b => b.Title!.ToLower() == dto.Title!.ToLower());
+        var isBook = await db.Books.AnyAsync(b => b.Id == b.AuthorId && b.Title!.ToLower() == dto.Title!.ToLower());
         if (isBook)
         {
             return Results.BadRequest("Книга вже існує");
@@ -141,6 +141,12 @@ public class BookHandler
         if(dto.PublishedYear != null)
         {
             book.PublishedYear = dto.PublishedYear.Value;
+        }
+
+        bool isDuplicate = await db.Books.AnyAsync(b => b.Id != book.Id && b.AuthorId == book.AuthorId && b.Title!.ToLower() == book.Title!.ToLower());
+        if (isDuplicate)
+        {
+            return Results.BadRequest("Книга вже існує");
         }
 
         book.updatedAt = DateTime.UtcNow;

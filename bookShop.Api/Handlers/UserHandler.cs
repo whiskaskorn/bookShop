@@ -45,7 +45,15 @@ public class UserHandler
         var baseUrl = $"{httpContext.Request.Scheme}://{httpContext.Request.Host}";
         var confirmationEmailLink = $"{baseUrl}/auth/confirm-email?userId={user.Id}&token={encodedToken}";
 
-        await mailService.MessageMail(user,confirmationEmailLink);
+        try
+        {
+            await mailService.MessageMail(user,confirmationEmailLink);
+        }
+        catch (Exception exception) 
+        {
+            Console.WriteLine(exception.Message);
+            return Results.BadRequest("Акаунт створено, але лист не надіслано");
+        }
         return Results.Created();
     }
 
@@ -87,6 +95,9 @@ public class UserHandler
 
     public static async Task<IResult> ConfirmEmail(string userId,string token,UserManager<User> userManager)
     {
+        string decodedToken;
+
+
         if(string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(token))
         {
             return Results.BadRequest("Некоректне посилання підтвердження");
@@ -101,8 +112,18 @@ public class UserHandler
             return Results.Ok("Пошта вже підтверджена");
         }
 
-        var decodedBytes = WebEncoders.Base64UrlDecode(token);
-        string decodedToken = Encoding.UTF8.GetString(decodedBytes);
+        try
+        {
+            var decodedBytes = WebEncoders.Base64UrlDecode(token);
+            decodedToken = Encoding.UTF8.GetString(decodedBytes);
+        }
+        catch (Exception exception)
+        {
+            
+            Console.WriteLine(exception.Message);
+            return Results.BadRequest("Зіпсований токен");
+        }
+        
 
         var result = await userManager.ConfirmEmailAsync(user,decodedToken);
         if (!result.Succeeded)
@@ -110,6 +131,41 @@ public class UserHandler
             return Results.BadRequest(result.Errors);
         }
         return Results.Ok("Пошту підтвердженно");
+    }
+
+    public static async Task<IResult> ResendConfirmation(IValidator<UserForgotPasswordDTO> validator,UserForgotPasswordDTO dto,UserManager<User> userManager,MailService mailService,HttpContext httpContext)
+    {
+        var validationResult = await validator.ValidateAsync(dto);
+        if (!validationResult.IsValid)
+        {
+            return Results.ValidationProblem(validationResult.ToDictionary());
+        }
+
+        var user = await userManager.FindByEmailAsync(dto.Email!);
+        if(user == null)
+        {
+            return Results.BadRequest("Користувача не знайдено");
+        }
+
+        if (user.EmailConfirmed)
+        {
+            return Results.Ok();
+        }
+
+        var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
+        var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+        var baseUrl = $"{httpContext.Request.Scheme}://{httpContext.Request.Host}";
+        var confirmationEmailLink = $"{baseUrl}/auth/confirm-email?userId={user.Id}&token={encodedToken}";
+
+        try
+        {
+            await mailService.MessageMail(user,confirmationEmailLink);
+        }
+        catch (Exception exception)
+        {
+            Console.WriteLine(exception.Message);
+        }
+        return Results.Ok("Лист надіслано");
     }
 
     public static IResult Me(ClaimsPrincipal claimsPrincipal)
@@ -122,7 +178,6 @@ public class UserHandler
         };
         return Results.Ok(user);
     }
-
     public static async Task<IResult> ForgotPassword(HttpContext httpContext,MailService mailService,UserManager<User> userManager,UserForgotPasswordDTO dto,IValidator<UserForgotPasswordDTO> validator)
     {
         var validationResult = validator.Validate(dto);
@@ -138,15 +193,24 @@ public class UserHandler
 
         var token = await userManager.GeneratePasswordResetTokenAsync(user);
         string encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
-        string baseUrl = $"{httpContext.Request.Scheme}://{httpContext.Request.Host}";
-        string ResetPasswordLink = $"{baseUrl}/auth/reset-password?userId={user.Id}&token={encodedToken}";
-
-        await mailService.MessageMail2(user,ResetPasswordLink,encodedToken);
+        // string baseUrl = $"{httpContext.Request.Scheme}://{httpContext.Request.Host}";
+        // string ResetPasswordLink = $"{baseUrl}/auth/reset-password?userId={user.Id}&token={encodedToken}";
+        try
+        {
+            await mailService.MessageMail2(user,encodedToken);
+        }
+        catch (Exception exception)
+        {
+            Console.WriteLine(exception.Message);
+            return Results.BadRequest("Лист не відправився");
+        }
         return Results.Ok();
     }
 
     public static async Task<IResult> ResetPassword(IValidator<UserResetPasswordDTO> validator,UserResetPasswordDTO dto,UserManager<User> userManager)
     {
+        string decodedToken;
+
         var validationResult = validator.Validate(dto);
         if (!validationResult.IsValid)
         {
@@ -158,11 +222,21 @@ public class UserHandler
         {
             return Results.BadRequest("Користувач не знайдений");
         }
-        var decodedToken = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(dto.Token!));
+
+        try
+        {
+            decodedToken = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(dto.Token!));
+        }
+        catch (Exception exception)
+        {
+            Console.WriteLine(exception.Message);
+            return Results.BadRequest("Зіпсований токен");
+        }
+        
         var result = await userManager.ResetPasswordAsync(user,decodedToken,dto.NewPassword!);
         if (!result.Succeeded)
         {
-            return Results.BadRequest();
+            return Results.BadRequest("Не вдалося скинути пароль");
         }
         
         return Results.Ok("Пароль змінений");

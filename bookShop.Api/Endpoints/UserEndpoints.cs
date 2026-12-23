@@ -14,5 +14,6 @@ public static class UserEndpoints
         auth.MapGet("/me",UserHandler.Me).RequireAuthorization();
         auth.MapPost("/forgot-password",UserHandler.ForgotPassword);
         auth.MapPost("/reset-password",UserHandler.ResetPassword);
+        auth.MapPost("/resend-confirmation",UserHandler.ResendConfirmation);
     }
 }

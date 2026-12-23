@@ -37,7 +37,7 @@ public class MailService
         await SendMail(message);
     }
 
-    public async Task MessageMail2(User user,string confirmationResetPasswordLink,string encodedToken)
+    public async Task MessageMail2(User user,string encodedToken)
     {
         var message = new MimeMessage();
         message.From.Add(new MailboxAddress("Whiskas","whiskaskorn@gmail.com"));
@@ -46,7 +46,7 @@ public class MailService
 
         message.Body = new TextPart("html")
         {
-            Text = $"Натисніть <a href='{confirmationResetPasswordLink}'>тут</a>, щоб скинути пароль. Введіть токен: {encodedToken}"
+            Text = $"Введіть токен для скидання паролю: {encodedToken}"
         };
         await SendMail(message);
     }

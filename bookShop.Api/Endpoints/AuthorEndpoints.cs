@@ -10,7 +10,7 @@ public static class AuthorEndpoints
         author.MapGet("/get/{id}",AuthorHandler.GetOneAsync).AllowAnonymous();
         author.MapGet("/get",AuthorHandler.GetAllAsync).AllowAnonymous();
         author.MapPost("/create",AuthorHandler.CreateAsync);
-        author.MapPost("/update/{id}",AuthorHandler.UpdateAsync);
-        author.MapPost("/delete/{id}",AuthorHandler.DeleteAsync);
+        author.MapPut("/update/{id}",AuthorHandler.UpdateAsync);
+        author.MapDelete("/delete/{id}",AuthorHandler.DeleteAsync);
     }
 }

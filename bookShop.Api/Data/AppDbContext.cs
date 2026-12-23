@@ -16,6 +16,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             .HasOne(b => b.Author)
             .WithMany(a => a.Books)
             .HasForeignKey(b => b.AuthorId);
+
+        modelBuilder.Entity<Book>()
+            .HasIndex(b => new { b.AuthorId,b.Title})
+            .IsUnique();
+
+        modelBuilder.Entity<Author>()
+            .HasIndex(a => a.Name)
+            .IsUnique();
     }
 }
 

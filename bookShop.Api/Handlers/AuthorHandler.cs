@@ -97,6 +97,12 @@ public class AuthorHandler
 
         if (!string.IsNullOrWhiteSpace(dto.Name))
         {
+            bool isDuplicate = await db.Authors.AnyAsync(a => a.Id != id && a.Name!.ToLower() == dto.Name.ToLower());
+            if (isDuplicate)
+            {
+                return Results.BadRequest("Автор вже існує");
+            }
+
             author.Name = dto.Name;
         }
         

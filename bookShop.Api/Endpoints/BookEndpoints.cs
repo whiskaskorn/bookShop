@@ -9,7 +9,7 @@ public static class BookEndpoints
         var book = app.MapGroup("/book").RequireAuthorization("AdminOnly");
         book.MapGet("/getAll",BookHandler.GetAllAsync).AllowAnonymous();
         book.MapPost("/create",BookHandler.CreateAsync);
-        book.MapPost("/update/{id}",BookHandler.UpdateAsync);
-        book.MapPost("/delete/{id}",BookHandler.DeleteAsync);
+        book.MapPut("/update/{id}",BookHandler.UpdateAsync);
+        book.MapDelete("/delete/{id}",BookHandler.DeleteAsync);
     }
 }
