@@ -1,5 +1,6 @@
 using bookShop.Api.Models;
 using bookShop.Api.Data;
+using bookShop.Api.Errors;
 using bookShop.Api.Endpoints;
 using bookShop.Api.Services;
 using FluentValidation;
@@ -41,12 +42,15 @@ builder.Services.ConfigureApplicationCookie(o =>
 builder.Services.AddAuthorizationBuilder().AddPolicy("AdminOnly", p => p.RequireRole("Admin"));
 builder.Services.AddScoped<MailService>();
 builder.Services.AddOpenApi();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExeptionHandler>();
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
+    app.UseExceptionHandler();
     app.MapOpenApi();
     app.UseSwagger();
     app.UseSwaggerUI();
